@@ -1,0 +1,24 @@
+{
+  "name": "ddalgak-dss-import",
+  "version": "1.0.0",
+  "private": true,
+  "description": "딸깍(DDALGAK) DSS — Supabase 데이터 적재 스크립트",
+  "type": "module",
+  "scripts": {
+    "import:all": "node scripts/import_all.js",
+    "import:branches": "node scripts/import_branches.js",
+    "import:pairs": "node scripts/import_pairs.js",
+    "import:vulnerability": "node scripts/import_vulnerability.js",
+    "import:queue": "node scripts/import_queue_dummy.js",
+    "generate:pairs-js": "node scripts/generate_pairs_js.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "csv-parse": "^5.6.0",
+    "dotenv": "^16.4.7",
+    "xlsx": "^0.18.5"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

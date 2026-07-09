@@ -1,114 +1,215 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>지점 전환 의사결정 지원 시스템 · 프로토타입</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DDALGAK · 은행 디지털 전환 DSS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header>
+<header class="app-header">
   <div class="brand">
-    <div class="mark">역</div>
-    <div>지점전환 DSS<small>Branch Decision Support System</small></div>
+    <div class="brand-mark">D</div>
+    <div>
+      <div class="brand-title">은행 디지털 전환 DSS</div>
+      <div class="brand-sub">DDALGAK</div>
+    </div>
   </div>
-  <div class="branch-pick">
-    <div class="dot"></div>
-    <select id="bankSel" aria-label="평가 대상 은행"></select>
-    <em id="branchName">상도동지점</em>
+
+  <div class="header-kpis tnum" id="headerKpis">
+    <div class="kpi-chip"><span class="kpi-label">전국 지점</span><strong id="kpiBranches">—</strong></div>
+    <div class="kpi-chip accent"><span class="kpi-label">권고 ITM</span><strong id="kpiRecC">—</strong><span class="kpi-unit">대</span></div>
   </div>
-  <div class="verdict-chip" id="topVerdict">
-    <span class="r">종합 판정</span> 조건부 전환 · ITM 4대
+
+  <div class="header-actions">
+    <div class="branch-pick filter-chain">
+      <span class="live-dot"></span>
+      <select id="bankCompanySel" aria-label="은행 선택" title="은행"></select>
+      <select id="regionSel" aria-label="시·도 선택" title="시·도">
+        <option value="서울">서울</option>
+        <option value="경기">경기</option>
+        <option value="인천">인천</option>
+        <option value="부산">부산</option>
+        <option value="대구">대구</option>
+        <option value="대전">대전</option>
+        <option value="광주">광주</option>
+        <option value="울산">울산</option>
+        <option value="세종">세종</option>
+        <option value="강원">강원</option>
+        <option value="충북">충북</option>
+        <option value="충남">충남</option>
+        <option value="전북">전북</option>
+        <option value="전남">전남</option>
+        <option value="경북">경북</option>
+        <option value="경남">경남</option>
+        <option value="제주">제주</option>
+      </select>
+      <select id="citySel" aria-label="시·군·구 선택" title="시">
+        <option value="__all__">전체 시</option>
+      </select>
+      <select id="guDongSel" aria-label="구·동 선택" title="구·동">
+        <option value="__all__">전체 구·동</option>
+      </select>
+      <select id="branchTypeSel" aria-label="시설 유형" title="점포·ATM">
+        <option value="">전체유형</option>
+        <option value="은행">은행 점포</option>
+        <option value="ATM">ATM</option>
+        <option value="365">365·무인</option>
+      </select>
+    </div>
   </div>
 </header>
 
-<div class="shell">
-  <nav>
-    <div class="nav-label">의사결정 단계</div>
-    <button class="nav-item active" data-s="ov"><span class="n">◎</span>개요</button>
-    <button class="nav-item" data-s="s1"><span class="n">1</span>사전영향평가<span class="st st-warn"></span></button>
-    <button class="nav-item" data-s="s2"><span class="n">2</span>디지털 전환 적합성<span class="st st-ok"></span></button>
-    <button class="nav-item" data-s="s3"><span class="n">3</span>ITM 최적 대수<span class="st st-ok"></span></button>
-    <button class="nav-item" data-s="s4"><span class="n">4</span>운영 시뮬레이션<span class="st st-ok"></span></button>
+<div class="app-shell">
+  <nav class="app-nav" aria-label="주요 화면">
+    <div class="nav-label">WORKSPACE</div>
+    <button class="nav-item active" data-s="dash"><span class="nav-icon">◎</span>GIS 대시보드</button>
+    <button class="nav-item" data-s="impact"><span class="nav-icon">1</span>사전영향·적합성<span class="st st-warn"></span></button>
+    <button class="nav-item" data-s="capacity"><span class="nav-icon">2</span>ITM·운영 시뮬레이션<span class="st st-ok"></span></button>
+
+    <div class="nav-foot">
+      <p>AI가 결정하지 않습니다.<br>데이터 근거를 제공하고<br>최종 판단은 은행이 합니다.</p>
+    </div>
   </nav>
 
-  <main>
+  <main class="app-main">
 
-    <!-- ===== 개요 ===== -->
-    <section class="screen active" data-s="ov">
-      <div class="eyebrow">OVERVIEW</div>
-      <h1>상도동지점 전환 검토 요약</h1>
-      <p class="sub">4단계 분석 결과를 한 화면에서 봅니다. 각 카드를 누르면 상세 화면으로 이동해요. 실제 서비스에서는 지점을 바꾸면 아래 숫자가 전부 다시 계산됩니다.</p>
-
-      <div class="banner" id="ovBanner">
-        <div class="ic" id="ovIcon">!</div>
-        <div>
-          <b id="ovBannerT">종합 판정</b>
-          <p id="ovBannerB"></p>
-        </div>
+    <!-- ===== GIS 대시보드 ===== -->
+    <section class="screen active" data-s="dash">
+      <div class="page-head compact">
+        <div class="eyebrow">GIS DASHBOARD</div>
+        <h1>지역·은행별 지점 분포 · 디지털 전환 검토</h1>
       </div>
 
-      <div class="pipe">
-        <div class="step" data-go="s1">
-          <div class="flag st-warn" id="ovFlag1"></div>
-          <div class="num">STEP 1</div>
-          <div class="t">사전영향평가</div>
-          <div class="metric" id="ovStep1">62<small>/100 영향도</small></div>
-        </div>
-        <div class="step" data-go="s2">
-          <div class="flag st-ok" id="ovFlag2"></div>
-          <div class="num">STEP 2</div>
-          <div class="t">디지털 전환 적합성</div>
-          <div class="metric" id="ovStep2">B<small> 조건부 적합</small></div>
-        </div>
-        <div class="step" data-go="s3">
-          <div class="flag st-ok"></div>
-          <div class="num">STEP 3</div>
-          <div class="t">ITM 최적 대수</div>
-          <div class="metric" id="ovRec">4<small>대 권고</small></div>
-        </div>
-        <div class="step" data-go="s4">
-          <div class="flag st-ok"></div>
-          <div class="num">STEP 4</div>
-          <div class="t">예상 대기시간</div>
-          <div class="metric" id="ovWait">4.9<small>분</small></div>
-        </div>
-      </div>
+      <div class="dash-layout">
+        <div class="map-card card">
+          <div class="map-toolbar">
+            <div class="legend">
+              <span class="legend-title">A지표 · 지점 좌표 기준</span>
+              <div class="legend-bar heat"></div>
+              <div class="legend-labels"><span>낮음·전환 유리</span><span>높음·취약</span></div>
+            </div>
+          </div>
 
-      <div class="note">
-        <b>데이터 흐름:</b> STEP 1·2는 팀원이 수집하는 지역/고객 데이터로 "전환 여부"를 판단하고, STEP 3·4는 그 결과를 받아 대기행렬 모델로 "ITM 몇 대"를 계산합니다. 즉 앞 단계의 결론이 뒷 단계의 입력이 되는 구조예요.
+          <div id="map" class="map-canvas" role="application" aria-label="카카오맵 GIS 대시보드"></div>
+          <div id="mapStatus" class="map-status">지도 로딩 중…</div>
+        </div>
+
+        <aside class="side-panel" id="sidePanel">
+          <div class="panel-empty" id="panelEmpty">
+            <div class="empty-icon">◎</div>
+            <h3>은행을 선택하세요</h3>
+            <p>헤더에서 은행·시·도·시·구·동·유형을 선택하세요.</p>
+          </div>
+
+          <div class="panel-content hidden" id="panelContent">
+            <div class="panel-head">
+              <div>
+                <div class="panel-tag">디지털 전환 검토</div>
+                <h2 id="panelBankName">—</h2>
+                <p class="panel-sub" id="panelSub">지역·은행 필터 기준 분석</p>
+              </div>
+            </div>
+
+            <div class="banner compact" id="ovBanner">
+              <div class="banner-icon" id="ovIcon">!</div>
+              <div>
+                <b id="ovBannerT">종합 판정</b>
+                <p id="ovBannerB"></p>
+              </div>
+            </div>
+
+            <div class="pipe compact" id="ovPipe">
+              <div class="step" data-go="impact">
+                <div class="flag st-warn" id="ovFlag1"></div>
+                <div class="num">STEP 1</div>
+                <div class="t">사전영향</div>
+                <div class="metric tnum" id="ovStep1">—<small>/100</small></div>
+              </div>
+              <div class="step" data-go="impact">
+                <div class="flag st-ok" id="ovFlag2"></div>
+                <div class="num">STEP 2</div>
+                <div class="t">사전영향평가</div>
+                <div class="metric tnum" id="ovStep2">—</div>
+              </div>
+              <div class="step" data-go="capacity">
+                <div class="flag st-ok" id="ovFlag3"></div>
+                <div class="num">STEP 3</div>
+                <div class="t">ITM 대수</div>
+                <div class="metric tnum" id="ovRec">—<small>대</small></div>
+              </div>
+              <div class="step" data-go="capacity">
+                <div class="flag st-ok" id="ovFlag4"></div>
+                <div class="num">STEP 4</div>
+                <div class="t">대기시간</div>
+                <div class="metric tnum" id="ovWait">—<small>분</small></div>
+              </div>
+            </div>
+
+            <div class="widget-card" id="widgetVuln">
+              <div class="widget-head">
+                <span class="widget-label">A지표</span>
+                <h3 id="panelDetailTitle">선택 지점 분석</h3>
+              </div>
+              <div class="widget-body">
+                <div class="metric-hero tnum">
+                  <span class="metric-num" id="aScoreVal">—</span>
+                  <span class="metric-unit">점</span>
+                </div>
+                <div class="badge-row">
+                  <span class="level-badge" id="aLevelBadge">—</span>
+                </div>
+                <div class="mini-stats tnum" id="aBreakdown"></div>
+                <p class="widget-note" id="aInterpret">—</p>
+              </div>
+            </div>
+
+            <div class="itm-rec-strip tnum" id="itmRecStrip">
+              <span class="rec-label">권고 ITM</span>
+              <strong id="recCValue">—</strong>
+              <span class="rec-unit">대</span>
+              <span class="rec-hint" id="queueNote">—</span>
+            </div>
+
+            <details class="queue-details">
+              <summary>큐잉 상세 (Sakasegawa)</summary>
+              <div class="queue-grid tnum" id="queueMetrics"></div>
+            </details>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <!-- ===== STEP 1 ===== -->
-    <section class="screen" data-s="s1">
-      <div class="eyebrow">STEP 1 · IMPACT ASSESSMENT</div>
-      <h1>사전영향평가</h1>
-      <p class="sub">"이 지점을 닫으면 고객이 얼마나 불편해지나?"를 데이터로 점수화합니다. 점수가 높을수록 폐쇄 영향이 크다는 뜻이에요.</p>
-
+    <!-- ===== 사전영향평가 + 전환 적합성 ===== -->
+    <section class="screen" data-s="impact">
+      <div class="page-head page-head-row">
+        <div>
+          <div class="eyebrow">STEP 1–2 · IMPACT &amp; SUITABILITY</div>
+          <h1>사전영향평가 · 디지털 전환 적합성</h1>
+          <p class="sub">폐쇄 영향도와 고객 디지털 적합성을 한 화면에서 검토합니다.</p>
+        </div>
+        <div class="pdf-actions">
+          <button type="button" class="btn-pdf" id="btnCsvVuln" title="디지털 전환 목록 CSV">디지털 전환 목록 CSV</button>
+        </div>
+      </div>
       <div class="grid g2">
         <div class="card">
-          <div class="card-h">입력 지표 <span class="hint">· 지점/지역 데이터</span></div>
-          <div class="card-b">
-            <table class="data tnum" id="s1table"></table>
-            <div class="src-tag">◷ 팀원 수집 중 — 값 확정 시 자동 반영</div>
-          </div>
+          <div class="card-h">입력 지표 (사전영향)</div>
+          <div class="card-b"><table class="data tnum" id="s1table"></table></div>
         </div>
-
         <div class="card">
           <div class="card-h">영향도 결과</div>
           <div class="card-b">
             <div class="gauge-wrap">
               <div class="gauge">
-                <svg width="130" height="130">
+                <svg width="130" height="130" viewBox="0 0 130 130">
                   <circle cx="65" cy="65" r="54" fill="none" stroke="#EBEFF3" stroke-width="14"/>
                   <circle id="s1arc" cx="65" cy="65" r="54" fill="none" stroke="#B26A00" stroke-width="14"
-                    stroke-linecap="round" stroke-dasharray="339.29"
-                    stroke-dashoffset="129" />
+                    stroke-linecap="round" stroke-dasharray="339.29" stroke-dashoffset="129"/>
                 </svg>
-                <div class="v"><b id="s1score">62</b><small>영향도 (100점)</small></div>
+                <div class="v tnum"><b id="s1score">62</b><small>/100</small></div>
               </div>
               <div class="risk-bars" id="s1risks"></div>
             </div>
@@ -116,137 +217,91 @@
           </div>
         </div>
       </div>
-
-      <div class="card" style="margin-top:16px">
-        <div class="card-h">인근 대체 시설 <span class="hint">· 10km 이내 · 같은 회사·같은 유형</span></div>
+      <div class="card mt">
+        <div class="card-h">인근 대체 시설 <span class="hint">10km · 동일 회사·유형</span></div>
         <div class="card-b">
           <table class="cmp tnum">
-            <thead><tr>
-              <th style="text-align:left">지점명</th>
-              <th style="text-align:left">주소</th>
-              <th>거리</th>
-            </tr></thead>
+            <thead><tr><th style="text-align:left">지점명</th><th style="text-align:left">주소</th><th>거리</th></tr></thead>
             <tbody id="s1nearby"></tbody>
           </table>
-          <div class="note" style="margin-top:10px">10km 이내 같은 회사·같은 유형의 대체 시설 목록입니다. 이 시설이 많고 가까울수록 <b>폐쇄 영향이 낮아</b> 사전평가 점수에 반영됩니다.</div>
         </div>
       </div>
-    </section>
-
-    <!-- ===== STEP 2 ===== -->
-    <section class="screen" data-s="s2">
-      <div class="eyebrow">STEP 2 · DIGITAL SUITABILITY</div>
-      <h1>디지털 전환 적합성 분석</h1>
-      <p class="sub">"이 지점 고객들이 디지털/무인 창구로 옮겨갈 수 있나?"를 봅니다. 연령대와 실제 거래 습관이 핵심 근거예요.</p>
-
+      <div class="section-divider">
+        <div class="eyebrow">STEP 2 · IMPACT GRADE</div>
+        <h2 class="section-title">사전영향평가</h2>
+      </div>
       <div class="grid g2">
-        <div class="card">
-          <div class="card-h">고객 연령 분포</div>
-          <div class="card-b">
-            <div class="barset" id="s2ages"></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-h">거래 채널 이용 비율</div>
-          <div class="card-b">
-            <div class="barset" id="s2channels"></div>
-          </div>
-        </div>
+        <div class="card"><div class="card-h">고객 연령 분포</div><div class="card-b"><div class="chart-wrap" id="s2ages"></div></div></div>
+        <div class="card"><div class="card-h">거래 채널 비율</div><div class="card-b"><div class="chart-wrap" id="s2channels"></div></div></div>
       </div>
-
-      <div class="card" style="margin-top:16px">
+      <div class="card mt">
         <div class="card-b">
           <div class="grade">
-            <div class="grade-badge" id="s2badge">B</div>
+            <div class="grade-badge" id="s2badge">중간</div>
             <div class="grade-txt" id="s2gradetxt"></div>
           </div>
         </div>
       </div>
-      <div class="note">등급 기준 — <b>A 적합</b>: 대면 의존 낮음, ITM 최소 · <b>B 조건부</b>: ITM으로 대면 흡수 필요 · <b>C 부적합</b>: 대면 의존 높아 전환 보류.</div>
     </section>
 
-    <!-- ===== STEP 3 ===== -->
-    <section class="screen" data-s="s3">
-      <div class="eyebrow">STEP 3 · CAPACITY PLANNING</div>
-      <h1>ITM 최적 설치 대수</h1>
-      <p class="sub">STEP 2에서 "ITM으로 대면 거래를 흡수한다"고 정했으니, 이제 몇 대가 필요한지 계산합니다. 아래 값을 바꾸면 추천 대수가 실시간으로 바뀌어요.</p>
-
-      <div class="grid g2">
-        <div class="card">
-          <div class="card-h">수요 가정 <span class="hint">· 슬라이더로 조정</span></div>
-          <div class="card-b">
-            <div class="ctrl">
-              <div class="ctrl-top"><label>피크 시간당 예상 고객 수 (λ)</label><div class="out"><span id="oLam">40</span><span>명/시</span></div></div>
-              <input type="range" id="lam" min="10" max="90" step="5" value="40">
-            </div>
-            <div class="ctrl">
-              <div class="ctrl-top"><label>ITM 1건당 평균 처리 시간</label><div class="out"><span id="oSvc">5</span><span>분</span></div></div>
-              <input type="range" id="svc" min="2" max="10" step="0.5" value="5">
-            </div>
-            <div class="ctrl">
-              <div class="ctrl-top"><label>목표 평균 대기시간</label><div class="out"><span id="oTgt">5</span><span>분</span></div></div>
-              <input type="range" id="tgt" min="2" max="15" step="1" value="5">
-            </div>
-            <div class="note">λ(람다)는 붐빌 때 시간당 몇 명이 오는지, 처리시간은 한 건에 걸리는 시간이에요. 이 둘이 대기행렬 계산의 재료입니다.</div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-h">권고 결과</div>
-          <div class="card-b">
-            <div class="rec">
-              <div class="rec-num"><span id="recNum">4</span><span>대</span></div>
-              <div class="rec-note" id="recNote"></div>
-            </div>
-          </div>
-        </div>
+    <!-- ===== ITM + 운영 시뮬레이션 (병합) ===== -->
+    <section class="screen" data-s="capacity">
+      <div class="page-head">
+        <div class="eyebrow">STEP 3–4 · CAPACITY &amp; SIMULATION</div>
+        <h1>ITM 최적 대수 · 운영 시뮬레이션</h1>
+        <p class="sub">파라미터를 조정한 뒤, 설치 대수별 대기열·ITM 가동 상태를 시각적으로 확인합니다.</p>
       </div>
 
-      <div class="card" style="margin-top:16px">
-        <div class="card-h">설치 대수별 비교</div>
+      <div class="card">
+        <div class="card-h">시뮬레이션 파라미터</div>
         <div class="card-b">
-          <table class="cmp tnum">
-            <thead><tr>
-              <th>설치 대수</th><th>이용률</th><th>평균 대기</th><th>월 대기고객</th><th>초기 투자비</th><th>월 운영비</th>
-            </tr></thead>
-            <tbody id="cmpBody"></tbody>
-          </table>
-          <div class="note"><b>이용률</b>이 100%에 가까우면 기계가 쉴 틈 없이 돌아가 대기가 폭발합니다. <b>목표 대기시간 이하로 떨어지는 가장 적은 대수</b>가 권고안이에요(과잉 투자 방지).</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== STEP 4 ===== -->
-    <section class="screen" data-s="s4">
-      <div class="eyebrow">STEP 4 · OPERATION SIMULATION</div>
-      <h1>운영 시뮬레이션</h1>
-      <p class="sub">권고안대로 설치했을 때 실제 창구가 어떻게 돌아가는지 그림으로 봅니다. 대수를 바꿔가며 대기 줄이 어떻게 변하는지 확인해보세요.</p>
-
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-        <span style="font-size:13px;font-weight:600;color:var(--ink-2)">설치 대수</span>
-        <div class="seg" id="seg"></div>
-        <span style="font-size:12px;color:var(--ink-3)" id="segHint"></span>
-      </div>
-
-      <div class="stage">
-        <div class="lane">
-          <div class="queue" id="queue"></div>
-          <div class="arrow">→</div>
-          <div class="machines" id="machines"></div>
+          <div class="ctrl">
+            <div class="ctrl-top"><label>ITM 처리시간</label><div class="out tnum"><span id="oSvc">5</span><span>분</span></div></div>
+            <input type="range" id="svc" min="2" max="10" step="0.5" value="5">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><label>목표 대기시간</label><div class="out tnum"><span id="oTgt">5</span><span>분</span></div></div>
+            <input type="range" id="tgt" min="2" max="15" step="1" value="5">
+          </div>
+          <p class="param-note">λ(도착률)는 선택 지점 큐잉 데이터에서 자동 반영됩니다. 현재 <b id="oLam">—</b> 명/시</p>
         </div>
       </div>
 
-      <div class="stat-row" id="stats"></div>
+      <div class="sim-panel mt">
+        <div class="eyebrow">STEP 4 · OPERATION SIMULATION</div>
+        <h2 class="sim-title">운영 시뮬레이션</h2>
+        <p class="sim-lead">설치 대수를 선택하면 고객 대기열(왼쪽)과 ITM 처리 상태(오른쪽)가 바뀝니다.</p>
+        <div class="sim-controls">
+          <span class="sim-label">설치 대수</span>
+          <div class="seg" id="seg"></div>
+          <span class="sim-hint" id="segHint"></span>
+        </div>
+        <div class="stage">
+          <div class="lane">
+            <div class="queue" id="queue"></div>
+            <div class="arrow">→</div>
+            <div class="machines" id="machines"></div>
+          </div>
+        </div>
+        <div class="stat-row" id="stats"></div>
+      </div>
 
-      <div class="note"><b>초기 투자비/운영비 가정:</b> ITM 1대 설치 2,500만원, 월 유지관리 30만원(예시 값). 실제 단가는 팀원 자료로 교체하세요. — 이 화면이 PDF의 "초기 투자비 최적화 / 서비스 품질 향상"을 눈으로 증명하는 부분입니다.</div>
+      <div class="card mt">
+        <div class="card-h">설치 대수별 비교 (평균 대기시간)</div>
+        <div class="card-b">
+          <div class="cmp-chart cmp-line-chart" id="cmpChart" aria-label="설치 대수별 비교 선 그래프"></div>
+          <div class="cmp-summary tnum" id="cmpLegend"></div>
+        </div>
+      </div>
     </section>
 
   </main>
 </div>
 
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js" onerror="document.write('<script src=\'config.example.js\'><\/script>')"></script>
 <script src="data/pairs.js"></script>
 <script src="banks.js"></script>
-<script src="script.js"></script>
+<script type="module" src="script.js"></script>
 </body>
 </html>
